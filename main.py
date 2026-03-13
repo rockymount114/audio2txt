@@ -7,7 +7,7 @@ import requests
 from faster_whisper import WhisperModel
 
 OLLAMA_URL = "http://172.20.21.20:11434/api/generate"
-OLLAMA_MODEL = "qwen3.5:14b"
+OLLAMA_MODEL = "qwen3:14b"
 
 WHISPER_MODEL = "base"
 
@@ -204,21 +204,24 @@ Summarize the following transcript:
 
 
 def main():
-    download_youtube(input("Enter YouTube URL: "))
+    url = input("Enter YouTube URL (or press Enter to transcribe local audio.mp3): ").strip()
 
-    if len(sys.argv) < 2:
-        print("Usage:")
-        print("audio2txt <mp3 file | youtube url> [translate_language]")
-        return
+    translate = None
+    if len(sys.argv) > 1:
+        translate = sys.argv[1] if not sys.argv[1].startswith("http") else None
 
-    source = sys.argv[1]
-    translate = sys.argv[2] if len(sys.argv) > 2 else None
-
-    if source.startswith("http"):
-        print("Downloading YouTube audio...")
-        audio_file = download_youtube(source)
+    if url:
+        if url.startswith("http"):
+            print("Downloading YouTube audio...")
+            audio_file = download_youtube(url)
+        else:
+            audio_file = url
     else:
-        audio_file = source
+        audio_file = "audio.mp3"
+        if not os.path.exists(audio_file):
+            print(f"Error: {audio_file} not found. Please provide a URL or ensure the file exists.")
+            sys.exit(1)
+        print(f"Using local file: {audio_file}")
 
     print("Transcribing...")
     transcript = transcribe(audio_file)
